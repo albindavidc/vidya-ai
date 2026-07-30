@@ -1,0 +1,143 @@
+<!-- ── Auth Shell: full-height two-column layout ──────────────────── -->
+<div class="min-h-screen bg-surface-base flex overflow-hidden font-sans text-zinc-100">
+  <!-- ══ Left ─ Brand / Hero Panel ══════════════════════════════════ -->
+  <aside
+    class="hidden lg:flex lg:w-1/2 relative flex-col justify-between px-16 xl:px-24 py-12 overflow-hidden"
+  >
+    <!-- Ambient background glow -->
+    <div
+      class="pointer-events-none absolute -top-32 -left-32 w-120 h-120 rounded-full bg-brand-cyan/10 blur-[140px]"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ── Decorative floating cards (mimicking screenshot) ── -->
+    <div
+      class="pointer-events-none select-none absolute top-12 left-12 space-y-3"
+      aria-hidden="true"
+    >
+      <div
+        class="w-56 h-14 rounded-2xl bg-surface-card border border-border -rotate-6 opacity-50 shadow-lg"
+      ></div>
+      <div
+        class="w-64 h-14 rounded-2xl bg-surface-card border border-border -rotate-3 opacity-40 shadow-lg ml-6"
+      ></div>
+    </div>
+
+    <!-- ── Logo ── -->
+    <div class="relative z-10 mt-44">
+      <div
+        class="w-14 h-14 rounded-2xl bg-surface-card border border-border flex items-center justify-center shadow-lg mb-12"
+      >
+        <i class="pi pi-shield text-2xl text-brand-cyan"></i>
+      </div>
+
+      <!-- ── Hero copy ── -->
+      <h1 class="font-serif text-5xl xl:text-6xl font-medium leading-[1.15] mb-8">
+        Secure your <br />
+        <span class="text-transparent bg-clip-text bg-linear-to-r from-brand-cyan to-brand-green"
+          >account.</span
+        >
+      </h1>
+
+      <p class="font-serif text-zinc-400 text-base xl:text-lg leading-relaxed max-w-sm">
+        We use advanced encryption and secure verification to keep your editorial content safe and accessible only to you.
+      </p>
+    </div>
+
+    <!-- Spacer to push content up -->
+    <div></div>
+  </aside>
+
+  <!-- ══ Right ─ Form Panel ══════════════════════════════════════════ -->
+  <main class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10 relative">
+    <!-- Soft cyan glow behind the card -->
+    <div
+      class="pointer-events-none absolute inset-0 flex items-center justify-center"
+      aria-hidden="true"
+    >
+      <div class="w-80 h-80 rounded-full bg-brand-cyan/15 blur-[100px]"></div>
+    </div>
+
+    <!-- ── Auth Card ── -->
+    <div class="auth-card relative z-10 w-full max-w-md">
+      <!-- Card header -->
+      <header class="mb-8 text-center lg:text-left">
+        <h2 class="font-serif text-3xl font-medium mb-1.5">Check your email</h2>
+        <p class="text-zinc-400 text-sm">We've sent a 6-digit verification code to your email address.</p>
+      </header>
+
+      <!-- ── OTP Form ── -->
+      <form [formGroup]="otpForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6">
+        
+        <!-- Email Address -->
+        <div>
+          <label for="email" class="field-label">Email Address</label>
+          <div class="relative">
+            <span
+              class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-500 text-sm"
+              aria-hidden="true"
+            >
+              <i class="pi pi-envelope"></i>
+            </span>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="alex@example.com"
+              class="input-field pl-9 bg-surface-card opacity-70 cursor-not-allowed"
+              [readonly]="authStore.pendingUser() !== null"
+            />
+          </div>
+        </div>
+
+        <!-- 6-digit OTP -->
+        <div>
+          <label for="otp" class="field-label">Verification Code</label>
+          <div class="relative">
+            <span
+              class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-500 text-sm"
+              aria-hidden="true"
+            >
+              <i class="pi pi-key"></i>
+            </span>
+            <input
+              type="text"
+              id="otp"
+              formControlName="otp"
+              autocomplete="one-time-code"
+              placeholder="123456"
+              maxlength="6"
+              [class]="'input-field pl-9 text-xl tracking-[0.5em] font-mono'"
+            />
+          </div>
+          <p class="text-xs text-zinc-500 mt-2">Enter the 6 digits you received.</p>
+        </div>
+
+        <!-- Submit button -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            class="btn-primary w-full"
+            [disabled]="otpForm.invalid || authStore.loading()"
+            [attr.aria-busy]="authStore.loading()"
+          >
+            @if (authStore.loading()) {
+              <i class="pi pi-spinner pi-spin" aria-hidden="true"></i>
+              Verifying…
+            } @else {
+              Verify Account
+              <i class="pi pi-check-circle text-xs" aria-hidden="true"></i>
+            }
+          </button>
+        </div>
+
+        <!-- Sign-in link -->
+        <p class="text-center text-zinc-500 text-sm mt-4">
+          Didn't receive a code?&nbsp;
+          <a href="/signup" class="btn-link">Sign up again</a>
+        </p>
+      </form>
+    </div>
+  </main>
+</div>

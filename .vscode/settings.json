@@ -1,0 +1,15 @@
+{
+  // Disable VS Code's built-in CSS validator so it doesn't flag
+  // Tailwind v4 at-rules (@theme, @apply, @layer, etc.) as unknown.
+  "css.validate": false,
+  "scss.validate": false,
+
+  // Suppress unknown at-rule warnings for Tailwind directives.
+  "css.lint.unknownAtRules": "ignore",
+
+  // Let Tailwind IntelliSense handle CSS validation instead.
+  "editor.quickSuggestions": {
+    "strings": "on"
+  },
+  "tailwindCSS.experimental.classRegex": []
+}

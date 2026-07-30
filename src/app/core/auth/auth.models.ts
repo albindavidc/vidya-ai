@@ -21,9 +21,25 @@ export const ClientSignupSchema = z.object({
 
 export type SignupPayload = z.infer<typeof ClientSignupSchema>;
 
+export const ClientVerifyOtpSchema = z.object({
+  email: z.string().email(),
+  otp: z.string().length(6),
+});
+
+export type VerifyOtpPayload = z.infer<typeof ClientVerifyOtpSchema>;
 export interface PendingUserResponse {
   id: string;
   email: string;
   message: string;
   expiresAt: string;
+}
+
+export interface UserResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: Role;
+  createdAt: string;
+  updatedAt: string;
 }

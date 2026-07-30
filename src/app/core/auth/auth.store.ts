@@ -1,25 +1,64 @@
 import { inject } from '@angular/core';
-import { PendingUserResponse, SignupPayload } from './auth.models';
+import { PendingUserResponse, SignupPayload, VerifyOtpPayload, UserResponse } from './auth.models';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { pipe, switchMap, tap } from 'rxjs';
+import { pipe, switchMap, tap, filter } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 interface AuthState {
-  pendingUser: PendingUserResponse | null;
-  isLoading: boolean;
+  user: UserResponse | null;
+  isAuthenticated: boolean;
+
+  signupStatus: 'idle' | 'pending' | 'success';
+  otpStatus: 'idle' | 'awaiting' | 'verifying' | 'verified' | 'failed';
+
+  loading: boolean;
   error: string | null;
+  pendingUser: PendingUserResponse | null;
 }
 
-const initialState: AuthState = {
-  pendingUser: null,
-  isLoading: false,
-  error: null,
+const getInitialState = (): AuthState => {
+  let pendingUser = null;
+  let user = null;
+  let isAuthenticated = false;
+
+  if (typeof localStorage !== 'undefined') {
+    const storedPendingUser = localStorage.getItem('pendingUser');
+    if (storedPendingUser) {
+      try {
+        pendingUser = JSON.parse(storedPendingUser);
+      } catch (e) {
+        console.error('Failed to parse pendingUser from localStorage', e);
+      }
+    }
+
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      try {
+        user = JSON.parse(storedUser);
+        isAuthenticated = true;
+      } catch (e) {
+        console.error('Failed to parse user from localStorage', e);
+      }
+    }
+  }
+
+  return {
+    user,
+    isAuthenticated,
+    signupStatus: 'idle',
+    otpStatus: 'idle',
+    loading: false,
+    error: null,
+    pendingUser,
+  };
 };
+
+const initialState: AuthState = getInitialState();
 
 export const AuthStore = signalStore(
   { providedIn: 'root' },
@@ -36,7 +75,8 @@ export const AuthStore = signalStore(
         pipe(
           tap(() =>
             patchState(store, {
-              isLoading: true,
+              loading: true,
+              signupStatus: 'pending',
               error: null,
             }),
           ),
@@ -45,9 +85,14 @@ export const AuthStore = signalStore(
             http.post<PendingUserResponse>(`${environment.apiUrl}/auth/signup`, payload).pipe(
               tapResponse({
                 next: (pendingUser) => {
+                  if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('pendingUser', JSON.stringify(pendingUser));
+                  }
                   patchState(store, {
                     pendingUser,
-                    isLoading: false,
+                    signupStatus: 'success',
+                    otpStatus: 'awaiting',
+                    loading: false,
                   });
 
                   messageService.add({
@@ -61,13 +106,70 @@ export const AuthStore = signalStore(
                 },
                 error: (err: Error) => {
                   patchState(store, {
-                    isLoading: false,
+                    loading: false,
+                    signupStatus: 'idle',
                     error: err.message || 'Registration failed',
                   });
                   messageService.add({
                     severity: 'error',
                     summary: 'Registration Failed',
                     detail: err.message || 'Registration failed',
+                    life: 5000,
+                  });
+                },
+              }),
+            ),
+          ),
+        ),
+      ),
+      verifyOtp: rxMethod<VerifyOtpPayload>(
+        pipe(
+          tap(() => {
+            if (!store.pendingUser()) {
+              messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'No pending user found. Please sign up again.',
+                life: 5000,
+              });
+              router.navigate(['/signup']);
+            }
+          }),
+          filter(() => !!store.pendingUser()),
+          tap(() => patchState(store, { loading: true, otpStatus: 'verifying', error: null })),
+          switchMap((payload) =>
+            http.post<UserResponse>(`${environment.apiUrl}/auth/verify-otp`, payload).pipe(
+              tapResponse({
+                next: (user) => {
+                  if (typeof localStorage !== 'undefined') {
+                    localStorage.removeItem('pendingUser');
+                    localStorage.setItem('user', JSON.stringify(user));
+                  }
+                  patchState(store, {
+                    loading: false,
+                    pendingUser: null,
+                    user,
+                    isAuthenticated: true,
+                    otpStatus: 'verified',
+                  });
+                  messageService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: 'Email verified successfully!',
+                    life: 3000,
+                  });
+                  router.navigate(['/']); // Redirect to home page
+                },
+                error: (err: Error) => {
+                  patchState(store, {
+                    loading: false,
+                    otpStatus: 'failed',
+                    error: err.message || 'Invalid OTP',
+                  });
+                  messageService.add({
+                    severity: 'error',
+                    summary: 'Verification Failed',
+                    detail: err.message || 'Invalid or expired OTP',
                     life: 5000,
                   });
                 },
