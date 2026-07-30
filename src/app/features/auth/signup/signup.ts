@@ -3,6 +3,7 @@ import { AuthStore } from '../../../core/auth/auth.store';
 import { ClientSignupSchema, Role } from '../../../core/auth/auth.models';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { z } from 'zod';
+import { PasswordStrength } from '../../../shared/directives/password-strength';
 
 const FormSignupSchema = ClientSignupSchema.extend({
   confirmPassword: z.string().min(1, 'Confirm password is required'),
@@ -13,7 +14,7 @@ const FormSignupSchema = ClientSignupSchema.extend({
 
 @Component({
   selector: 'app-signup',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PasswordStrength],
   templateUrl: './signup.html',
   styleUrl: './signup.css',
 })
