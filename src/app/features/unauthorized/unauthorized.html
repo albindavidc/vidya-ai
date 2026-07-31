@@ -1,0 +1,56 @@
+<!-- ── Unauthorized – Full-screen immersive error page ─────────────── -->
+<div class="unauth-shell">
+
+  <!-- ── Ambient background effects ── -->
+  <div class="unauth-glow unauth-glow--top-left" aria-hidden="true"></div>
+  <div class="unauth-glow unauth-glow--bottom-right" aria-hidden="true"></div>
+
+  <!-- ── Floating grid pattern overlay ── -->
+  <div class="unauth-grid" aria-hidden="true"></div>
+
+  <!-- ── Central content card ── -->
+  <main class="unauth-card" id="unauthorized-page">
+
+    <!-- Animated shield icon -->
+    <div class="unauth-icon-ring">
+      <div class="unauth-icon-ring__pulse"></div>
+      <div class="unauth-icon-inner">
+        <i class="pi pi-shield unauth-icon-inner__icon"></i>
+      </div>
+    </div>
+
+    <!-- Error code badge -->
+    <span class="unauth-badge">403 · Forbidden</span>
+
+    <!-- Heading -->
+    <h1 class="unauth-heading">
+      Access
+      <span class="unauth-heading__accent">Denied</span>
+    </h1>
+
+    <!-- Description -->
+    <p class="unauth-description">
+      You don't have the required permissions to view this page.
+      If you believe this is an error, please contact your administrator.
+    </p>
+
+    <!-- Divider -->
+    <div class="unauth-divider" aria-hidden="true">
+      <span class="unauth-divider__dot"></span>
+      <span class="unauth-divider__dot"></span>
+      <span class="unauth-divider__dot"></span>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="unauth-actions">
+      <a routerLink="/login" class="btn-primary unauth-btn" id="unauthorized-go-back-btn">
+        <i class="pi pi-arrow-left" aria-hidden="true"></i>
+        Back to Login
+      </a>
+
+      <a routerLink="/signup" class="unauth-btn-ghost" id="unauthorized-signup-btn">
+        Create an account
+      </a>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,261 @@
+/* ── Unauthorized Page ────────────────────────────────────────────────── */
+
+/* ─ Shell ─ */
+.unauth-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--color-surface-base);
+}
+
+/* ─ Ambient glow blobs ─ */
+.unauth-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(140px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.unauth-glow--top-left {
+  width: 520px;
+  height: 520px;
+  top: -10%;
+  left: -8%;
+  background: rgba(157, 124, 255, 0.12);
+  animation: glow-drift 14s ease-in-out infinite alternate;
+}
+
+.unauth-glow--bottom-right {
+  width: 480px;
+  height: 480px;
+  bottom: -12%;
+  right: -6%;
+  background: rgba(56, 189, 248, 0.10);
+  animation: glow-drift 16s ease-in-out infinite alternate-reverse;
+}
+
+/* ─ Subtle grid overlay ─ */
+.unauth-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 20%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 20%, transparent 100%);
+}
+
+/* ─ Content card ─ */
+.unauth-card {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  padding: 3rem 2rem;
+  background: rgba(18, 18, 20, 0.65);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid var(--color-border);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 0 60px rgba(157, 124, 255, 0.06),
+    0 32px 64px rgba(0, 0, 0, 0.4);
+  animation: card-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ─ Animated shield icon ─ */
+.unauth-icon-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 1.75rem;
+}
+
+.unauth-icon-ring__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(157, 124, 255, 0.25);
+  animation: pulse-ring 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.unauth-icon-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(157, 124, 255, 0.15), rgba(56, 189, 248, 0.10));
+  border: 1px solid rgba(157, 124, 255, 0.30);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: icon-float 4s ease-in-out infinite;
+}
+
+.unauth-icon-inner__icon {
+  font-size: 2.25rem;
+  background: linear-gradient(135deg, #9d7cff 30%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─ 403 badge ─ */
+.unauth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9d7cff;
+  background: rgba(157, 124, 255, 0.08);
+  border: 1px solid rgba(157, 124, 255, 0.20);
+  border-radius: 9999px;
+  padding: 0.375rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ─ Heading ─ */
+.unauth-heading {
+  font-family: var(--font-serif);
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #e4e4e7;
+  margin: 0 0 1rem;
+}
+
+.unauth-heading__accent {
+  display: block;
+  background: linear-gradient(90deg, #9d7cff, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─ Description ─ */
+.unauth-description {
+  font-size: 0.925rem;
+  line-height: 1.65;
+  color: #a1a1aa;
+  max-width: 380px;
+  margin: 0 0 1.5rem;
+}
+
+/* ─ Decorative divider ─ */
+.unauth-divider {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.unauth-divider__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(157, 124, 255, 0.40);
+}
+
+/* ─ Action buttons ─ */
+.unauth-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 280px;
+}
+
+.unauth-btn {
+  text-decoration: none;
+}
+
+.unauth-btn-ghost {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #9d7cff;
+  text-decoration: none;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.unauth-btn-ghost:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(157, 124, 255, 0.5);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────── */
+
+@keyframes card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes icon-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes glow-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(30px, 20px) scale(1.08);
+  }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .unauth-card {
+    padding: 2rem 1.25rem;
+    border-radius: 1.25rem;
+    margin: 0 1rem;
+  }
+
+  .unauth-heading {
+    font-size: 2rem;
+  }
+
+  .unauth-icon-ring {
+    width: 76px;
+    height: 76px;
+  }
+
+  .unauth-icon-inner__icon {
+    font-size: 1.75rem;
+  }
+}
