@@ -7,7 +7,7 @@ import { PasswordStrength } from '../../../shared/directives/password-strength';
   selector: 'app-login',
   imports: [ReactiveFormsModule, PasswordStrength],
   templateUrl: './login.html',
-  styleUrl: '../signup/signup.css', // Re-use signup styles
+  styleUrl: '../signup/signup.css', 
 })
 export class Login {
   private readonly _fb = inject(FormBuilder);
@@ -21,7 +21,6 @@ export class Login {
   onSubmit(): void {
     if (this.authStore.loading() || this.loginForm.invalid) return;
 
-    // TODO: Connect to authStore.login
-    console.log('Login Payload:', this.loginForm.getRawValue());
+    this.authStore.login(this.loginForm.getRawValue())
   }
 }

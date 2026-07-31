@@ -1,16 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { AuthStore } from '../../../core/auth/auth.store';
-import { ClientSignupSchema, Role } from '../../../core/auth/auth.models';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { z } from 'zod';
+import { Role } from '../../../core/auth/auth.models';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { PasswordStrength } from '../../../shared/directives/password-strength';
 
-const FormSignupSchema = ClientSignupSchema.extend({
-  confirmPassword: z.string().min(1, 'Confirm password is required'),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword'],
-});
+function passwordsMatch(group: AbstractControl): ValidationErrors | null {
+  const password = group.get('password')?.value as string;
+  const confirm = group.get('confirmPassword')?.value as string;
+  return password === confirm ? null : { passwordsMismatch: true };
+}
 
 @Component({
   selector: 'app-signup',
@@ -24,14 +28,17 @@ export class Signup {
   readonly Role = Role;
 
   validationError = signal<Record<string, string>>({});
-  readonly signupForm = this._fb.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
-    lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-    confirmPassword: ['', [Validators.required]],
-    role: this._fb.nonNullable.control<Role>(Role.USER, [Validators.required]),
-  });
+  readonly signupForm = this._fb.nonNullable.group(
+    {
+      firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+      lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required]],
+      role: this._fb.nonNullable.control<Role>(Role.USER, [Validators.required]),
+    },
+    { validators: passwordsMatch },
+  );
 
   fieldError(field: string): string | null {
     return this.validationError()[field] || null;
@@ -40,29 +47,58 @@ export class Signup {
   onSubmit(): void {
     if (this.authStore.loading()) return;
 
-    const result = FormSignupSchema.safeParse(this.signupForm.getRawValue());
-    if (!result.success) {
-      const errors = result.error.issues.reduce(
-        (acc, issue) => {
-          const key = issue.path[0].toString();
-          if (key) acc[key] = issue.message;
-          return acc;
-        },
-        {} as Record<string, string>,
-      );
+    this.signupForm.markAllAsTouched();
+
+    if (this.signupForm.invalid) {
+      const errors: Record<string, string> = {};
+
+      if (this.signupForm.hasError('passwordsMismatch')) {
+        errors['confirmPassword'] = "Passwords don't match";
+      }
+
+      // Surface first validation error per field
+      for (const [key, control] of Object.entries(this.signupForm.controls)) {
+        if (control.errors) {
+          const firstError = Object.keys(control.errors)[0];
+          errors[key] = this._getErrorMessage(key, firstError);
+        }
+      }
+
       this.validationError.set(errors);
       return;
     }
 
     this.validationError.set({});
 
-    const payload = {
-      firstName: result.data.firstName,
-      lastName: result.data.lastName,
-      email: result.data.email,
-      password: result.data.password,
-      role: result.data.role,
+    const { firstName, lastName, email, password, role } = this.signupForm.getRawValue();
+    this.authStore.signUp({ firstName, lastName, email, password, role });
+  }
+
+  private _getErrorMessage(field: string, errorKey: string): string {
+    const messages: Record<string, Record<string, string>> = {
+      firstName: {
+        required: 'First name is required',
+        minlength: 'At least 2 characters required',
+        maxlength: 'At most 50 characters allowed',
+      },
+      lastName: {
+        required: 'Last name is required',
+        minlength: 'At least 2 characters required',
+        maxlength: 'At most 50 characters allowed',
+      },
+      email: {
+        required: 'Email is required',
+        email: 'Invalid email address',
+      },
+      password: {
+        required: 'Password is required',
+        minlength: 'At least 6 characters required',
+      },
+      confirmPassword: {
+        required: 'Confirm password is required',
+      },
     };
-    this.authStore.signUp(payload);
+
+    return messages[field]?.[errorKey] ?? 'Invalid value';
   }
 }

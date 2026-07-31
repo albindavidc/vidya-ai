@@ -1,5 +1,12 @@
 import { inject } from '@angular/core';
-import { PendingUserResponse, SignupPayload, VerifyOtpPayload, UserResponse } from './auth.models';
+import {
+  PendingUserResponse,
+  SignupPayload,
+  VerifyOtpPayload,
+  UserResponse,
+  LoginPayload,
+  LoginResponse,
+} from './auth.models';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -158,7 +165,7 @@ export const AuthStore = signalStore(
                     detail: 'Email verified successfully!',
                     life: 3000,
                   });
-                  router.navigate(['/']); // Redirect to home page
+                  router.navigate(['/']);
                 },
                 error: (err: Error) => {
                   patchState(store, {
@@ -170,6 +177,47 @@ export const AuthStore = signalStore(
                     severity: 'error',
                     summary: 'Verification Failed',
                     detail: err.message || 'Invalid or expired OTP',
+                    life: 5000,
+                  });
+                },
+              }),
+            ),
+          ),
+        ),
+      ),
+
+      login: rxMethod<LoginPayload>(
+        pipe(
+          tap(() => patchState(store, { loading: true, error: null })),
+          switchMap((payload) =>
+            http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, payload).pipe(
+              tapResponse({
+                next: (response) => {
+                  if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('user', JSON.stringify(response.user));
+                  }
+                  patchState(store, {
+                    loading: false,
+                    user: response.user,
+                    isAuthenticated: true,
+                  });
+                  messageService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: 'Logged in successfully!',
+                    life: 3000,
+                  });
+                  router.navigate(['/']);
+                },
+                error: (err: Error) => {
+                  patchState(store, {
+                    loading: false,
+                    error: err.message || 'Login failed',
+                  });
+                  messageService.add({
+                    severity: 'error',
+                    summary: 'Login Failed',
+                    detail: err.message || 'Invalid credentials',
                     life: 5000,
                   });
                 },
