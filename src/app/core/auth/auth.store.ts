@@ -226,6 +226,31 @@ export const AuthStore = signalStore(
           ),
         ),
       ),
+
+      setAuthenticated(user: UserResponse): void {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('user', JSON.stringify(user));
+        }
+        patchState(store, {
+          user,
+          isAuthenticated: true,
+          loading: false,
+          error: null,
+        });
+      },
+
+      logout(): void {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.removeItem('user');
+          localStorage.removeItem('pendingUser');
+        }
+        patchState(store, {
+          user: null,
+          isAuthenticated: false,
+          loading: false,
+          error: null,
+        });
+      },
     }),
   ),
 );
