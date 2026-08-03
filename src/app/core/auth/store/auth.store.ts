@@ -1,71 +1,15 @@
 import { inject } from '@angular/core';
-import {
-  PendingUserResponse,
-  SignupPayload,
-  VerifyOtpPayload,
-  UserResponse,
-  LoginPayload,
-  LoginResponse,
-} from './auth.models';
+import { SignupPayload, VerifyOtpPayload, UserResponse, LoginPayload } from '../models/auth.models';
 import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 import { MessageService } from 'primeng/api';
 import { pipe, switchMap, tap, filter } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { getInitialState } from './auth.state';
 
-interface AuthState {
-  user: UserResponse | null;
-  isAuthenticated: boolean;
-
-  signupStatus: 'idle' | 'pending' | 'success';
-  otpStatus: 'idle' | 'awaiting' | 'verifying' | 'verified' | 'failed';
-
-  loading: boolean;
-  error: string | null;
-  pendingUser: PendingUserResponse | null;
-}
-
-const getInitialState = (): AuthState => {
-  let pendingUser = null;
-  let user = null;
-  let isAuthenticated = false;
-
-  if (typeof localStorage !== 'undefined') {
-    const storedPendingUser = localStorage.getItem('pendingUser');
-    if (storedPendingUser) {
-      try {
-        pendingUser = JSON.parse(storedPendingUser);
-      } catch (e) {
-        console.error('Failed to parse pendingUser from localStorage', e);
-      }
-    }
-
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        user = JSON.parse(storedUser);
-        isAuthenticated = true;
-      } catch (e) {
-        console.error('Failed to parse user from localStorage', e);
-      }
-    }
-  }
-
-  return {
-    user,
-    isAuthenticated,
-    signupStatus: 'idle',
-    otpStatus: 'idle',
-    loading: false,
-    error: null,
-    pendingUser,
-  };
-};
-
-const initialState: AuthState = getInitialState();
+const initialState = getInitialState();
 
 export const AuthStore = signalStore(
   { providedIn: 'root' },
@@ -74,7 +18,7 @@ export const AuthStore = signalStore(
   withMethods(
     (
       store,
-      http = inject(HttpClient),
+      authService = inject(AuthService),
       router = inject(Router),
       messageService = inject(MessageService),
     ) => ({
@@ -89,7 +33,7 @@ export const AuthStore = signalStore(
           ),
 
           switchMap((payload) =>
-            http.post<PendingUserResponse>(`${environment.apiUrl}/auth/signup`, payload).pipe(
+            authService.signUp(payload).pipe(
               tapResponse({
                 next: (pendingUser) => {
                   if (typeof localStorage !== 'undefined') {
@@ -145,7 +89,7 @@ export const AuthStore = signalStore(
           filter(() => !!store.pendingUser()),
           tap(() => patchState(store, { loading: true, otpStatus: 'verifying', error: null })),
           switchMap((payload) =>
-            http.post<UserResponse>(`${environment.apiUrl}/auth/verify-otp`, payload).pipe(
+            authService.verifyOtp(payload).pipe(
               tapResponse({
                 next: (user) => {
                   if (typeof localStorage !== 'undefined') {
@@ -190,7 +134,7 @@ export const AuthStore = signalStore(
         pipe(
           tap(() => patchState(store, { loading: true, error: null })),
           switchMap((payload) =>
-            http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, payload).pipe(
+            authService.login(payload).pipe(
               tapResponse({
                 next: (response) => {
                   if (typeof localStorage !== 'undefined') {

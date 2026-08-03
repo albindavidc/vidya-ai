@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
-import { Role } from './core/auth/auth.models';
+import { Role } from './core/auth/models/auth.models';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'signup', pathMatch: 'full' },
@@ -28,7 +28,6 @@ export const routes: Routes = [
   },
   {
     path: 'unauthorized',
-    loadComponent: () =>
-      import('./features/unauthorized/unauthorized').then((m) => m.Unauthorized),
+    loadComponent: () => import('./features/unauthorized/unauthorized').then((m) => m.Unauthorized),
   },
 ];

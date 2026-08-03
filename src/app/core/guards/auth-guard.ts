@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { AuthStore } from '../auth/auth.store';
+import { AuthStore } from '../auth/store/auth.store';
 import { inject } from '@angular/core';
-import { Role } from '../auth/auth.models';
+import { Role } from '../auth/models/auth.models';
 
 export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const authStore = inject(AuthStore);

@@ -1,4 +1,4 @@
-export interface PaginationResultModel<T> {
+export interface PaginatedResultModel<T> {
   data: T[];
   total: number;
   page: number;

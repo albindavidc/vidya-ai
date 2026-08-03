@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { AuthStore } from '../../../core/auth/auth.store';
-import { Role } from '../../../core/auth/auth.models';
+import { AuthStore } from '../../../core/auth/store/auth.store';
+import { Role } from '../../../core/auth/models/auth.models';
 import {
   AbstractControl,
   FormBuilder,

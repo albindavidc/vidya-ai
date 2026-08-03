@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { AuthStore } from '../../../core/auth/auth.store';
+import { AuthStore } from '../../../core/auth/store/auth.store';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -15,7 +15,7 @@ export class Otp implements OnInit {
   private readonly _router = inject(Router);
 
   validationError = signal<string | null>(null);
-  
+
   readonly otpForm = this._fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],

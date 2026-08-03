@@ -6,11 +6,11 @@ import {
 } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthStore } from '../auth/auth.store';
-import { RefreshCoordinator } from '../auth/refresh-coordinator.service';
+import { AuthStore } from '../auth/store/auth.store';
+import { RefreshCoordinator } from '../auth/services/refresh-coordinator.service';
 import { environment } from '../../../environments/environment';
 import { catchError, filter, switchMap, take, throwError } from 'rxjs';
-import { RefreshTokenResponse } from '../auth/refresh-token.model';
+import { RefreshTokenResponse } from '../auth/models/refresh-token.model';
 
 const addCredentials = <T>(req: HttpRequest<T>): HttpRequest<T> => {
   return req.clone({ withCredentials: true });
