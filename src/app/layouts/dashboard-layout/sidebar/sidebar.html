@@ -1,0 +1,62 @@
+<aside
+  class="w-64 border-r border-gray-800/60 bg-[#121212]/40 backdrop-blur-xl flex flex-col justify-between m-4 rounded-3xl p-6 h-[calc(100vh-2rem)]"
+>
+  <div>
+    <div class="flex items-center gap-3 mb-10 px-2 text-white">
+      <ng-content select="[sidebar-brand]">
+        <div class="flex items-center justify-center w-10 h-10 border rounded-full">
+          <i class="pi pi-clone text-xl"></i>
+        </div>
+        <span class="tracking-wide text-xl font-serif font-medium">Vidya AI</span>
+      </ng-content>
+    </div>
+
+    <nav class="space-y-2">
+      <a
+        routerLink="/dashboard/articles"
+        routerLinkActive="bg-[#242424] text-white"
+        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 transition-all hover:bg-[#1a1a1a] hover:text-white"
+      >
+        <i class="pi pi-file"></i>
+        Published Articles
+      </a>
+
+      @if (user()?.role === Role.ADMIN) {
+        <a
+          routerLink="/dashboard/drafts"
+          routerLinkActive="bg-[#242424] text-white"
+          class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 transition-all hover:bg-[#1a1a1a] hover:text-white"
+        >
+          <i class="pi pi-file-edit"></i>
+          Drafts
+        </a>
+      }
+    </nav>
+  </div>
+
+  <div class="space-y-4">
+    <button class="flex items-center gap-3 px-4 py-2 w-full text-sm font-medium">
+      <i class="pi pi-sun"></i>
+      Light Mode
+    </button>
+
+    <button (click)="logout()" class="flex items-center gap-3 px-4 py-2 w-full text-sm font-medium">
+      <i class="pi pi-sign-out"></i>
+      Logout
+    </button>
+
+    <ng-content *ngTemplateOutlet="customProfileTemplate() || defaultProfile"></ng-content>
+  </div>
+
+  <ng-template #defaultProfile>
+    <div
+      class="flex items-center gap-3 mt-2 p-3 border rounded-2xl border-gray-800/50 bg-[#1a1a1a]/50 transition-all cursor-pointer hover:bg-[#1a1a1a]"
+    >
+      <div class="w-9 h-9 rounded-full bg-linear-to-tr from-cyan-400 to-purple-500"></div>
+      <div class="flex-1 min-w-0">
+        <p class="truncate text-sm font-medium text-white">Developer</p>
+        <p class="truncate text-xs text-gray-500">dev&#64;vidya.io</p>
+      </div>
+    </div>
+  </ng-template>
+</aside>
