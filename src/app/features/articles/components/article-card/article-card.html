@@ -1,0 +1,46 @@
+<article
+  class="group flex flex-col p-6 h-full border rounded-3xl border-gray-800/60 bg-[#121212]/40 backdrop-blur-md transition-all cursor-pointer hover:border-gray-700 hover:shadow-2xl hover:shadow-black"
+>
+  <div class="flex items-start justify-between mb-5">
+    <span
+      class="flex items-center gap-1 px-3 py-1 border rounded-full text-xs font-medium"
+      [class]="
+        article().status === ArticleStatus.PUBLISHED
+          ? 'border-emerald-800/50 bg-emerald-900/30 text-emerald-400'
+          : 'border-gray-700/50 bg-gray-800/50 text-gray-400'
+      "
+    >
+      <i
+        class="pi"
+        [class.pi-check-circle]="article().status === ArticleStatus.PUBLISHED"
+        [class.pi-file-edit]="article().status !== ArticleStatus.PUBLISHED"
+        style="font-size: 0.7rem"
+      >
+      </i>
+    </span>
+  </div>
+
+  <h2
+    class="mb-3 line-clamp-2 text-xl font-serif text-white transition-colors group-hover:text-purple-300"
+  >
+    {{ article().title }}
+  </h2>
+
+  <p class="grow mb-8 line-clamp-3 leading-relaxed text-sm text-gray-400">
+    {{ article().description || article().content }}
+  </p>
+
+  <div
+    class="flex items-center justify-between mt-auto pt-4 border-t border-gray-800/60 text-xs font-medium text-gray-500"
+  >
+    <span class="flex items-center gap-1">
+      <i class="pi pi-calender" style="font-size: 0.7rem"></i>
+      {{ article().createdAt | date: "MMM d, yyyy" }}
+    </span>
+
+    <span class="flex items-center gap-1">
+      <i class="pi pi-clock" style="font-size: 0.7rem"></i>
+      {{ article().readTime + ' min' }}
+    </span>
+  </div>
+</article>
