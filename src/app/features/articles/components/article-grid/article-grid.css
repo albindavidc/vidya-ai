@@ -1,0 +1,15 @@
+:host ::ng-deep .p-paginator {
+  background: transparent;
+  padding: 0;
+}
+
+:host ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page {
+  color: #9ca3af;
+  border-radius: 0.5rem;
+}
+
+:host ::ng-deep .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background: #1a1a1a;
+  border-color: #374151;
+  color: #fff;
+}

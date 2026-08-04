@@ -1,0 +1,27 @@
+<div class="flex flex-col gap-8">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    @for (article of articles(); track article.id) {
+      <app-article-card [article]="article"></app-article-card>
+    } @empty {
+      <div
+        class="flex flex-col items-center justify-center py-16 col-span-full border border-dashed rounded-3xl border-gray-800 text-gray-500"
+      >
+        <i class="pi pi-inbox mb-4 text-4xl text-gray-700">
+          <p>No articles found.</p>
+        </i>
+      </div>
+    }
+  </div>
+
+  @if (total() > limit()) {
+    <div class="flex-justify-center mt-4 pt-6 border-t border-gray-800/60">
+      <p-paginator
+        (onPageChange)="handlePageChange($event)"
+        [first]="(page() - 1) * limit()"
+        [rows]="limit()"
+        [totalRecords]="total()"
+        styleClass="bg-transparent border-none text-gray-400"
+      ></p-paginator>
+    </div>
+  }
+</div>
