@@ -1,0 +1,24 @@
+<div class="mx-auto space-y-6 max-w-6xl">
+  <app-article-toolbar (createClick)="navigateToCreate()"></app-article-toolbar>
+  <app-article-filter
+    [searchQuery]="articleStore.search() || ''"
+    [sortBy]="articleStore.sortBy() || 'createdAt'"
+    [sortOrder]="articleStore.sortOrder() || 'desc'"
+    (searchChange)="onSearch($event)"
+    (sortChange)="onSort($event)"
+  ></app-article-filter>
+
+  @if (articleStore.isLoading()) {
+    <div class="flex justify-center p-12 text-purple-500">
+      <div class="pi pi-spin pi-spinner text-4xl"></div>
+    </div>
+  } @else {
+    <app-article-grid
+      [articles]="articleStore.articles()"
+      [total]="articleStore.total()"
+      [page]="articleStore.page()"
+      [limit]="articleStore.limit()"
+      (pageChange)="onPageChange($event)"
+    ></app-article-grid>
+  }
+</div>

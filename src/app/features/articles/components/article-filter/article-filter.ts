@@ -2,12 +2,12 @@ import { Component, input, OnDestroy, output } from '@angular/core';
 import { debounceTime, distinctUntilChanged, Subject, tap } from 'rxjs';
 
 @Component({
-  selector: 'app-article-filter.component',
+  selector: 'app-article-filter',
   imports: [],
-  templateUrl: './article-filter.component.html',
-  styleUrl: './article-filter.component.css',
+  templateUrl: './article-filter.html',
+  styleUrl: './article-filter.css',
 })
-export class ArticleFilterComponent implements OnDestroy {
+export class ArticleFilter implements OnDestroy {
   searchQuery = input<string>('');
   private searchSubject = new Subject<string>();
 

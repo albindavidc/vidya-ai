@@ -15,7 +15,10 @@ export const ArticleStore = signalStore(
   withState(initialState),
   withMethods(
     (store, articleService = inject(ArticleService), messageService = inject(MessageService)) => ({
-      articles: rxMethod<ArticleQueryParamsModel>(
+      setPage: (page: number) => patchState(store, { page }),
+      setSearch: (search: string) => patchState(store, { search }),
+      setSort: (sortBy: string, sortOrder: 'asc' | 'desc') => patchState(store, { sortBy, sortOrder }),
+      loadArticles: rxMethod<ArticleQueryParamsModel>(
         pipe(
           tap(() => {
             patchState(store, {

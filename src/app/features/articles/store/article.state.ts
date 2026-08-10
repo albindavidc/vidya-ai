@@ -10,6 +10,9 @@ export interface ArticleState {
   isLoading: boolean;
   error: string | null;
   status: ArticleStatus;
+  search: string;
+  sortBy: string;
+  sortOrder: 'asc' | 'desc';
 }
 
 export const getInitialArticleState = (): ArticleState => {
@@ -22,5 +25,8 @@ export const getInitialArticleState = (): ArticleState => {
     isLoading: false,
     error: null,
     status: ArticleStatus.DRAFT,
+    search: '',
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
   };
 };
