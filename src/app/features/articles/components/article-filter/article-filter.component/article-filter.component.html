@@ -1,0 +1,42 @@
+<div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+  <div
+    class="flex item-center gap-2 px-4 py-2 w-full max-w-md border rounded-xl border-gray-800/60 bg-[#121212] backdrop-blur md transition-all focus-within:border-purple-500/50 focus-within-ring-1 focus-within:ring-purple-500/50"
+  >
+    <i class="pi pi-search text-gray-400"></i>
+    <input
+      type="text"
+      [value]="searchQuery()"
+      (input)="onSearchChange($event)"
+      placeholder="Search articles..."
+      class="w-full bg-transparent outline-none text-sm text-gray-200 placeholder:text-gray-600"
+    />
+  </div>
+
+  <div class="flex items-center gap-3">
+    <div
+      class="flex items-center gap-2 px-3 py-2 border rounded-xl border-gray-800/60 bg-[#121212]/40 backdrop-blur-md"
+    >
+      <i class="pi pi-sort-amount-down text-gray-400"></i>
+      <select
+        [value]="sortBy()"
+        (change)="onSortChange($event)"
+        class="bg-transparent outline-none text-sm text-gray-300 cursor-pointer"
+      >
+        <option value="createdAt" class="bg-[#121212]">Date Created</option>
+        <option value="title" class="bg-[#121212]">Title</option>
+        <option value="readTime" class="bg-[#121212]">Read Time</option>
+      </select>
+    </div>
+
+    <button
+      (click)="toggleSortOrder()"
+      class="flex items-center justify-center p-2 border rounded-xl border-gray-800/60 bg-[#121212]/40 backdrop-blur-md transition-colors cursor-pointer hover:bg-gray-800/50 hover:text-white text-gray-400"
+    >
+      <i
+        class="pi"
+        [class.pi-sort-alpha-down]="sortOrder() === 'desc'"
+        [class.pi-sort-alpha-up]="sortOrder() === 'asc'"
+      ></i>
+    </button>
+  </div>
+</div>
