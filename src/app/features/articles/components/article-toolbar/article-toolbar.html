@@ -1,0 +1,35 @@
+<header
+  class="flex flex-col justify-between gap-4 p-8 border rounded-3xl border-gray-800/60 bg-[#121212]/40 backdrop-blur-md md:flex-roow md:items-center"
+>
+  <div>
+    <h1 class="mb-1 tracking-wide text-3xl font-serif text-white">Article</h1>
+    <p class="text-sm text-gray-400">Manage your content and draft.</p>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <div class="flex items-center gap-1 p-1 border rounded-lg border-gray-800 bg-[#1a1a1a]">
+      <button
+        class="flex items-center justify-center p-1 5 rounded-md bg-[#2a2a2a] shadow-sm text-white"
+      >
+        <i class="pi pi-th-large text-sm"></i>
+      </button>
+      <button
+        class="flex items-center justify-center p-1.5 rounded-md text-gray-500 hover:text-gray-300"
+      >
+        <i class="pi pi-list text-sm"></i>
+      </button>
+    </div>
+
+    <button
+      (click)="createArticles.emit()"
+      class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-linear-to-r from-indigo-500 to-purple-500 text-sm shadow-lg shadow-purple-900/20 font-medium text-white transition-all hover:from-indigo-400 hover:to-purple-400"
+    >
+      <i class="pi pi-plus text-xs"></i>
+      New Article
+    </button>
+  </div>
+</header>
+
+
+
+
