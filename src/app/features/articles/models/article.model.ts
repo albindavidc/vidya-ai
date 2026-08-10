@@ -7,10 +7,11 @@ export interface ArticleModel {
 
   content: string;
   coverImages: string[];
+  summary?: string;
   status: ArticleStatus;
-  authorId: string;
-
   slug: string;
+
+  authorId: string;
   viewCount: number;
   readTime: number;
 

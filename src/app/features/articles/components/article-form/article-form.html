@@ -1,0 +1,156 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  class="flex flex-col gap-8 mx-auto w-full max-w-4xl text-gray-200"
+>
+  <div class="flex flex-col gap-6 p-8 border rounded-3xl border-gray-800/60 backdrop-blur-md">
+    <div class="flex flex-col gap-2">
+      <label for="article-title" class="block text-sm font-medium text-gray-300">
+        Article Title
+      </label>
+      <input
+        id="article-title"
+        type="text"
+        formControlName="title"
+        class="px-4 py-3 w-full border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="description" class="block text-sm font-medium text-gray-300">Description</label>
+      <input
+        type="text"
+        id="description"
+        formControlName="description"
+        placeholder="A brief subtitle or meta description..."
+        class="px-4 py-3 w-full border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
+      />
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <label for="cover-images" class="block text-sm font-medium text-gray-300"
+          >Cover Images</label
+        >
+        <button
+          type="button"
+          (click)="addCoverImage()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-900/20 text-xs font-medium text-purple-400 hover:bg-purple-900/40"
+        >
+          + Add Image
+        </button>
+      </div>
+
+      <div formArrayName="coverImages" class="flex flex-col gap-2">
+        @for (control of coverImages.controls; track $index) {
+          <div class="flex items-center gap-2">
+            <input
+              [id]="'cover-image-' + $index"
+              type="text"
+              [formControlName]="$index"
+              placeholder="https://example.com/image.jpg"
+              class="flex-1 px-4 py-3 border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
+            />
+            <button
+              type="button"
+              (click)="removeCoverImage($index)"
+              class="p-2.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-900/20"
+            >
+              ✕
+            </button>
+          </div>
+        } @empty {
+          <p class="text-sm text-gray-500 italic">No cover images added yet.</p>
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="content" class="block text-sm font-medium text-gray-300">Content</label>
+      <textarea
+        id="content"
+        formControlName="content"
+        placeholder="Write your article content here..."
+        class="px-4 py-3 w-full border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 resize-none"
+      ></textarea>
+    </div>
+
+    <div
+      class="flex flex-col gap-6 p-8 border rounded-3xl border-gray-800/60 bg-[#121212]/40 backdrop-blur-md"
+    >
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <label for="ai-summary" class="block text-sm font-medium text-gray-300"></label>
+
+          <button
+            type="button"
+            (click)="onGenerateAiSummary()"
+            [disabled]="isGeneratingSummary()"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-900/20 text-xs font-medium text-purple-400 hover:bg-purple-900/40 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (isGeneratingSummary()) {
+              <i class="pi pi-spin pi-spinner"></i>
+              Generating...
+            } @else {
+              <i class="pi pi-sparkles"></i>
+              Generate with AI
+            }
+          </button>
+        </div>
+
+        <textarea
+          id="ai-summary"
+          formControlName="summary"
+          placeholder="AI will generate a brief overview here..."
+          class="px-4 py-3 w-full h-24 border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 resize-none"
+        ></textarea>
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="status" class="block text-sm font-medium text-gray-300">Status</label>
+
+      <select
+        id="status"
+        formControlName="status"
+        class="px-4 py-3 w-full border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
+      >
+        <option [value]="ArticleStatus.DRAFT">Draft</option>
+        <option [value]="ArticleStatus.PUBLISHED">Published</option>
+      </select>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="slug" class="block text-sm font-medium text-gray-300">Slug</label>
+      <input
+        type="text"
+        formControlName="slug"
+        id="slug"
+        placeholder=""
+        class="px-4 py-3 w-full border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
+      />
+    </div>
+
+    <div class="flext items-center justify-end gap-4 mt-4">
+      <button
+        type="button"
+        (click)="formCancel.emit()"
+        class="px-6 py-2.5 rounded-full font-medium text-gray-400 hover:text-white hover:bg-gray-800/50"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        [disabled]="form.invalid || isSubmitting()"
+        class="flex items-center gap-2 px-6 py-2.5 rounded-full bg-linear-to-r from-indigo-500 to-purple-500 shadow-lg shadow-purple-900/20 font-medium text-white hover:from-indigo-400 hover:to-purple-400 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        @if (isSubmitting()) {
+          <i class="pi pi-spin pi-spinner"></i>
+          Saving
+        } @else {
+          <i class="pi pi-check"></i>
+          Save Article
+        }
+      </button>
+    </div>
+  </div>
+</form>
