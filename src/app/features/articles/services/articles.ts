@@ -5,6 +5,8 @@ import { ArticleQueryParamsModel } from '../models/article-query-params.model';
 import { Observable } from 'rxjs';
 import { PaginatedResultModel } from '../../../shared/models/paginated-result.model';
 import { ArticleModel } from '../models/article.model';
+import { CreateArticleModel } from '../models/create-article.model';
+import { UpdateArticleModel } from '../models/update-article.model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +14,20 @@ import { ArticleModel } from '../models/article.model';
 export class ArticleService {
   private readonly _httpClient = inject(HttpClient);
   private readonly _baseUrl = `${environment.apiUrl}/articles`;
+
+  getById(id: string): Observable<ArticleModel> {
+    return this._httpClient.get<ArticleModel>(`${this._baseUrl}/${id}`);
+  }
+
+  create(dto: CreateArticleModel): Observable<ArticleModel> {
+    return this._httpClient.post<ArticleModel>(`${this._baseUrl}`, dto);
+  }
+  update(id: string, dto: UpdateArticleModel): Observable<ArticleModel> {
+    return this._httpClient.put<ArticleModel>(`${this._baseUrl}/${id}`, dto);
+  }
+  delete(id: string): Observable<void> {
+    return this._httpClient.delete<void>(`${this._baseUrl}/${id}`);
+  }
 
   getArticles(params: ArticleQueryParamsModel): Observable<PaginatedResultModel<ArticleModel>> {
     let httpParams = new HttpParams()
