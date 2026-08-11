@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
   selector: 'app-otp',
   imports: [ReactiveFormsModule],
   templateUrl: './otp.html',
-  styleUrl: '../signup/signup.css', // Re-use signup styles
+  styleUrl: '../signup/signup.css',
 })
 export class Otp implements OnInit {
   private readonly _fb = inject(FormBuilder);

@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-article-toolbar',
@@ -8,4 +8,6 @@ import { Component, output } from '@angular/core';
 })
 export class ArticleToolbar {
   createArticles = output<void>();
+  viewMode = input<'grid' | 'list'>('grid');
+  viewModeChange = output<'grid' | 'list'>();
 }

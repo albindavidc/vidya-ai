@@ -1,9 +1,9 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { ArticleStore } from '../../store/article.store';
 import { Router } from '@angular/router';
-import { ArticleToolbar } from "../../components/article-toolbar/article-toolbar";
-import { ArticleFilter } from "../../components/article-filter/article-filter";
-import { ArticleGrid } from "../../components/article-grid/article-grid";
+import { ArticleToolbar } from '../../components/article-toolbar/article-toolbar';
+import { ArticleFilter } from '../../components/article-filter/article-filter';
+import { ArticleGrid } from '../../components/article-grid/article-grid';
 
 @Component({
   selector: 'app-article-list',
@@ -14,6 +14,8 @@ import { ArticleGrid } from "../../components/article-grid/article-grid";
 export class ArticleList {
   readonly articleStore = inject(ArticleStore);
   private router = inject(Router);
+
+  viewMode = signal<'grid' | 'list'>((localStorage.getItem('articleViewMode') as any) || 'grid');
 
   constructor() {
     effect(() => {
@@ -42,6 +44,11 @@ export class ArticleList {
   }
 
   navigateToCreate(): void {
-    this.router.navigate(['/dashboard/articles/create']);
+    this.router.navigate(['/articles/create']);
+  }
+
+  onViewModeChange(mode: 'grid' | 'list'): void {
+    this.viewMode.set(mode);
+    localStorage.setItem('articleViewMode', mode);
   }
 }

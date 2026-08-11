@@ -27,51 +27,13 @@
       />
     </div>
 
-    <div class="flex flex-col gap-3">
-      <div class="flex items-center justify-between">
-        <label for="cover-images" class="block text-sm font-medium text-gray-300"
-          >Cover Images</label
-        >
-        <button
-          type="button"
-          (click)="addCoverImage()"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-900/20 text-xs font-medium text-purple-400 hover:bg-purple-900/40"
-        >
-          + Add Image
-        </button>
-      </div>
-
-      <div formArrayName="coverImages" class="flex flex-col gap-2">
-        @for (control of coverImages.controls; track $index) {
-          <div class="flex items-center gap-2">
-            <input
-              [id]="'cover-image-' + $index"
-              type="text"
-              [formControlName]="$index"
-              placeholder="https://example.com/image.jpg"
-              class="flex-1 px-4 py-3 border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
-            />
-            <button
-              type="button"
-              (click)="removeCoverImage($index)"
-              class="p-2.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-900/20"
-            >
-              ✕
-            </button>
-          </div>
-        } @empty {
-          <p class="text-sm text-gray-500 italic">No cover images added yet.</p>
-        }
-      </div>
-    </div>
-
     <div class="flex flex-col gap-2">
       <label for="content" class="block text-sm font-medium text-gray-300">Content</label>
       <textarea
         id="content"
         formControlName="content"
         placeholder="Write your article content here..."
-        class="px-4 py-3 w-full border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 resize-none"
+        class="px-4 py-3 w-full h-96 border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 resize-y"
       ></textarea>
     </div>
 
@@ -102,7 +64,7 @@
           id="ai-summary"
           formControlName="summary"
           placeholder="AI will generate a brief overview here..."
-          class="px-4 py-3 w-full h-24 border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 resize-none"
+          class="px-4 py-3 w-full h-48 border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 resize-y"
         ></textarea>
       </div>
     </div>
@@ -119,6 +81,18 @@
       </select>
     </div>
     <div class="flex flex-col gap-2">
+      <label for="read-time" class="block text-sm font-medium text-gray-300"
+        >Read Time (minutes)</label
+      >
+      <input
+        type="number"
+        formControlName="readTime"
+        id="read-time"
+        min="1"
+        class="px-4 py-3 w-full border rounded-xl border-gray-800 bg-[#1a1a1a] text-white outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
       <label for="slug" class="block text-sm font-medium text-gray-300">Slug</label>
       <input
         type="text"
@@ -129,7 +103,7 @@
       />
     </div>
 
-    <div class="flext items-center justify-end gap-4 mt-4">
+    <div class="flex items-center justify-end gap-4 mt-4">
       <button
         type="button"
         (click)="formCancel.emit()"

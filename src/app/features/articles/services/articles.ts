@@ -29,10 +29,14 @@ export class ArticleService {
     return this._httpClient.delete<void>(`${this._baseUrl}/${id}`);
   }
 
+  generateAiSummary(content: string): Observable<{ summary: string }> {
+    return this._httpClient.post<{ summary: string }>(`${this._baseUrl}/ai/summary`, { content });
+  }
+
   getArticles(params: ArticleQueryParamsModel): Observable<PaginatedResultModel<ArticleModel>> {
     let httpParams = new HttpParams()
-      .set('page', params.page.toString())
-      .set('limit', params.limit.toString());
+      .set('page', (params.page ?? 1).toString())
+      .set('limit', (params.limit ?? 10).toString());
 
     if (params.search) httpParams = httpParams.set('search', params.search);
     if (params.sortBy) httpParams = httpParams.set('sortBy', params.sortBy);

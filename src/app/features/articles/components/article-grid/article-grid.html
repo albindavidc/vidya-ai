@@ -1,7 +1,13 @@
 <div class="flex flex-col gap-8">
-  <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+  <div
+    [class]="
+      viewMode() === 'grid'
+        ? 'grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'
+        : 'flex flex-col gap-4'
+    "
+  >
     @for (article of articles(); track article.id) {
-      <app-article-card [article]="article"></app-article-card>
+      <app-article-card [article]="article" [viewMode]="viewMode()"></app-article-card>
     } @empty {
       <div
         class="flex flex-col items-center justify-center py-16 col-span-full border border-dashed rounded-3xl border-gray-800 text-gray-500"
@@ -14,7 +20,7 @@
   </div>
 
   @if (total() > limit()) {
-    <div class="flex-justify-center mt-4 pt-6 border-t border-gray-800/60">
+    <div class="flex justify-center mt-4 pt-6 border-t border-gray-800/60">
       <p-paginator
         (onPageChange)="handlePageChange($event)"
         [first]="(page() - 1) * limit()"

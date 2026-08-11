@@ -18,6 +18,10 @@ export const ArticleStore = signalStore(
       setPage: (page: number) => patchState(store, { page }),
       setSearch: (search: string) => patchState(store, { search }),
       setSort: (sortBy: string, sortOrder: 'asc' | 'desc') => patchState(store, { sortBy, sortOrder }),
+      removeArticle: (id: string) => patchState(store, (state) => ({
+        articles: state.articles.filter((a) => a.id !== id),
+        total: state.total - 1,
+      })),
       loadArticles: rxMethod<ArticleQueryParamsModel>(
         pipe(
           tap(() => {

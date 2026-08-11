@@ -109,7 +109,7 @@ export const AuthStore = signalStore(
                     detail: 'Email verified successfully!',
                     life: 3000,
                   });
-                  router.navigate(['/']);
+                  router.navigate(['/articles']);
                 },
                 error: (err: Error) => {
                   patchState(store, {
@@ -151,7 +151,7 @@ export const AuthStore = signalStore(
                     detail: 'Logged in successfully!',
                     life: 3000,
                   });
-                  router.navigate(['/']);
+                  router.navigate(['/articles']);
                 },
                 error: (err: Error) => {
                   patchState(store, {

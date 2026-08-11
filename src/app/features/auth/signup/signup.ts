@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AuthStore } from '../../../core/auth/store/auth.store';
 import { Role } from '../../../core/auth/models/auth.models';
 import {
@@ -27,7 +27,6 @@ export class Signup {
   readonly authStore = inject(AuthStore);
   readonly Role = Role;
 
-  validationError = signal<Record<string, string>>({});
   readonly signupForm = this._fb.nonNullable.group(
     {
       firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
@@ -41,7 +40,28 @@ export class Signup {
   );
 
   fieldError(field: string): string | null {
-    return this.validationError()[field] || null;
+    const control = this.signupForm.get(field);
+    if (!control || (!control.touched && !control.dirty)) {
+      if (
+        field === 'confirmPassword' &&
+        this.signupForm.hasError('passwordsMismatch') &&
+        control?.touched
+      ) {
+        return "Passwords don't match";
+      }
+      return null;
+    }
+
+    if (field === 'confirmPassword' && this.signupForm.hasError('passwordsMismatch')) {
+      return "Passwords don't match";
+    }
+
+    if (control.errors) {
+      const firstError = Object.keys(control.errors)[0];
+      return this._getErrorMessage(field, firstError);
+    }
+
+    return null;
   }
 
   onSubmit(): void {
@@ -50,25 +70,8 @@ export class Signup {
     this.signupForm.markAllAsTouched();
 
     if (this.signupForm.invalid) {
-      const errors: Record<string, string> = {};
-
-      if (this.signupForm.hasError('passwordsMismatch')) {
-        errors['confirmPassword'] = "Passwords don't match";
-      }
-
-      // Surface first validation error per field
-      for (const [key, control] of Object.entries(this.signupForm.controls)) {
-        if (control.errors) {
-          const firstError = Object.keys(control.errors)[0];
-          errors[key] = this._getErrorMessage(key, firstError);
-        }
-      }
-
-      this.validationError.set(errors);
       return;
     }
-
-    this.validationError.set({});
 
     const { firstName, lastName, email, password, role } = this.signupForm.getRawValue();
     this.authStore.signUp({ firstName, lastName, email, password, role });

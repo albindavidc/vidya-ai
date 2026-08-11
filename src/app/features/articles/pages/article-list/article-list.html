@@ -1,6 +1,13 @@
-<div class="mx-auto space-y-6 max-w-6xl">
-  <app-article-toolbar (createClick)="navigateToCreate()"></app-article-toolbar>
+<div class="w-full max-w-6xl p-6 mx-auto space-y-8 md:p-8">
+  <app-article-toolbar
+    class="block w-full"
+    (createArticles)="navigateToCreate()"
+    [viewMode]="viewMode()"
+    (viewModeChange)="onViewModeChange($event)"
+  ></app-article-toolbar>
+
   <app-article-filter
+    class="block w-full"
     [searchQuery]="articleStore.search() || ''"
     [sortBy]="articleStore.sortBy() || 'createdAt'"
     [sortOrder]="articleStore.sortOrder() || 'desc'"
@@ -14,10 +21,12 @@
     </div>
   } @else {
     <app-article-grid
+      class="block w-full"
       [articles]="articleStore.articles()"
       [total]="articleStore.total()"
       [page]="articleStore.page()"
       [limit]="articleStore.limit()"
+      [viewMode]="viewMode()"
       (pageChange)="onPageChange($event)"
     ></app-article-grid>
   }

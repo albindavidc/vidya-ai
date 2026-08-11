@@ -15,6 +15,7 @@ export class ArticleGrid {
   readonly total = input.required<number>();
   readonly page = input.required<number>();
   readonly limit = input.required<number>();
+  readonly viewMode = input<'grid' | 'list'>('grid');
   readonly pageChange = output<number>();
 
   handlePageChange(event: PaginatorState) {

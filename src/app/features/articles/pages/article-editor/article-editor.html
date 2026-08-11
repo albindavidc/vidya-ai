@@ -1,0 +1,47 @@
+<div class="w-full max-w-4xl p-6 mx-auto space-y-8 md:p-8">
+  <header
+    class="flex items-center justify-between p-8 border rounded-3xl border-gray-800/60 bg-[#121212]/40 backdrop-blur-md"
+  >
+    <div>
+      <h1 class="mb-1 tracking-wide text-3xl font-serif text-white">
+        {{ isEditMode() ? 'Edit Article' : 'Create Article' }}
+      </h1>
+      <p class="text-sm text-gray-400">
+        {{ isEditMode() ? 'Update your existing content.' : 'Craft something amazing.' }}
+      </p>
+    </div>
+
+    @if (isEditMode() && article()) {
+      <button
+        (click)="onDelete()"
+        [disabled]="isDeleting()"
+        title="Delete Article"
+        class="flex items-center justify-center p-2.5 rounded-xl bg-red-900/20 text-red-400 hover:bg-red-900/40 hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i
+          class="pi"
+          [class.pi-trash]="!isDeleting()"
+          [class.pi-spin]="isDeleting()"
+          [class.pi-spinner]="isDeleting()"
+        ></i>
+      </button>
+    }
+  </header>
+
+  @if (isLoadingInitial()) {
+    <div class="flex justify-center p-12 text-purple-500">
+      <i class="pi pi-spin pi-spinner text-4xl"></i>
+    </div>
+  } @else {
+    <app-article-form
+      class="block w-full"
+      [initialData]="article()"
+      [isSubmitting]="isSubmitting()"
+      [isGeneratingSummary]="isGeneratingAiSummary()"
+      [generatedSummary]="latestAiSummary()"
+      (formSave)="onSave($event)"
+      (formCancel)="onCancel()"
+      (formGenerateAiSummary)="onGenerateAiSummary($event)"
+    />
+  }
+</div>

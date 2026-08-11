@@ -6,13 +6,13 @@ export interface ArticleModel {
   description: string;
 
   content: string;
-  coverImages: string[];
+
   summary?: string;
   status: ArticleStatus;
   slug: string;
 
   authorId: string;
-  viewCount: number;
+
   readTime: number;
 
   deletedAt?: Date;

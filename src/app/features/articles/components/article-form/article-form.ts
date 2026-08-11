@@ -1,5 +1,5 @@
 import { Component, effect, inject, input, output } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ArticleStatus } from '../../models/article.enum';
 import { ArticleModel } from '../../models/article.model';
 
@@ -10,7 +10,7 @@ import { ArticleModel } from '../../models/article.model';
   styleUrl: './article-form.css',
 })
 export class ArticleForm {
-  private fb = inject(FormBuilder);
+  private _fb = inject(FormBuilder);
   readonly ArticleStatus = ArticleStatus;
 
   initialData = input<ArticleModel | null>(null);
@@ -22,32 +22,16 @@ export class ArticleForm {
   formCancel = output<void>();
   formGenerateAiSummary = output<string>();
 
-  form = this.fb.group({
+  form = this._fb.group({
     title: ['', [Validators.required, Validators.minLength(3)]],
     description: ['', [Validators.required, Validators.maxLength(250)]],
     content: ['', [Validators.required, Validators.minLength(10)]],
-    coverImages: this.fb.array<FormControl<string>>([]),
+    readTime: [1, [Validators.required, Validators.min(1)]],
+
     summary: [''],
     status: [ArticleStatus.DRAFT],
     slug: [''],
   });
-
-  get coverImages(): FormArray<FormControl<string>> {
-    return this.form.get('coverImages') as FormArray<FormControl<string>>;
-  }
-
-  addCoverImage(url = ''): void {
-    this.coverImages.push(this.fb.control(url));
-  }
-
-  removeCoverImage(index: number): void {
-    this.coverImages.removeAt(index);
-  }
-
-  private setCoverImages(images: string[]): void {
-    this.coverImages.clear();
-    images.forEach((img) => this.addCoverImage(img));
-  }
 
   constructor() {
     effect(() => {
@@ -57,11 +41,11 @@ export class ArticleForm {
           title: data.title,
           description: data.description,
           content: data.content,
+          readTime: data.readTime,
           summary: data.summary,
           status: data.status,
           slug: data.slug,
         });
-        this.setCoverImages(data.coverImages ?? []);
       }
     });
 
@@ -86,17 +70,18 @@ export class ArticleForm {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
 
-    const { title, description, content, summary, status, slug } = this.form.getRawValue();
+    const { title, description, content, readTime, summary, status, slug } =
+      this.form.getRawValue();
 
     this.formSave.emit({
       ...this.initialData(),
       title,
       description,
       content,
+      readTime,
       summary,
       status,
       slug,
-      coverImages: this.coverImages.value,
     } as ArticleModel);
   }
 }

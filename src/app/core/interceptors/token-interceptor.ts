@@ -29,7 +29,11 @@ export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(request).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status !== 401 && req.url.includes('/auth/refresh-token')) {
+      if (err.status !== 401) {
+        return throwError(() => err);
+      }
+
+      if (req.url.includes('/auth/')) {
         return throwError(() => err);
       }
 
@@ -43,20 +47,24 @@ export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
       refreshCoordinator.startRefresh();
 
       return http
-        .post<RefreshTokenResponse>(`${environment.apiUrl}/auth/refresh`, {
-          withCredentials: true,
-        })
+        .post<RefreshTokenResponse>(
+          `${environment.apiUrl}/auth/refresh`,
+          {},
+          {
+            withCredentials: true,
+          },
+        )
         .pipe(
           switchMap(({ user }) => {
             refreshCoordinator.finishRefresh();
             authStore.setAuthenticated(user);
             return next(request);
           }),
-          catchError((err) => {
+          catchError((refreshErr) => {
             refreshCoordinator.failRefresh();
             authStore.logout();
-            router.createUrlTree(['login']);
-            return throwError(() => err);
+            router.navigate(['/login']);
+            return throwError(() => refreshErr);
           }),
         );
     }),
