@@ -183,18 +183,49 @@ export const AuthStore = signalStore(
         });
       },
 
-      logout(): void {
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('user');
-          localStorage.removeItem('pendingUser');
-        }
-        patchState(store, {
-          user: null,
-          isAuthenticated: false,
-          loading: false,
-          error: null,
-        });
-      },
+      logout: rxMethod<void>(
+        pipe(
+          tap(() => patchState(store, { loading: true })),
+          switchMap(() =>
+            authService.logout().pipe(
+              tapResponse({
+                next: () => {
+                  if (typeof localStorage !== 'undefined') {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('pendingUser');
+                  }
+                  patchState(store, {
+                    user: null,
+                    isAuthenticated: false,
+                    loading: false,
+                    error: null,
+                  });
+                  messageService.add({
+                    severity: 'success',
+                    summary: 'Logged Out',
+                    detail: 'You have been signed out successfully.',
+                    life: 3000,
+                  });
+                  router.navigate(['/login']);
+                },
+                error: () => {
+                  if (typeof localStorage !== 'undefined') {
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('pendingUser');
+                  }
+                  patchState(store, {
+                    user: null,
+                    isAuthenticated: false,
+                    loading: false,
+                    error: null,
+                  });
+                  router.navigate(['/login']);
+                },
+              }),
+            ),
+          ),
+        ),
+      ),
     }),
   ),
 );

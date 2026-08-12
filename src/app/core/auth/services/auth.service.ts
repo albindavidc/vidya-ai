@@ -29,4 +29,8 @@ export class AuthService {
   login(payload: LoginPayload): Observable<LoginResponse> {
     return this._http.post<LoginResponse>(`${this._baseUrl}/login`, payload);
   }
+
+  logout(): Observable<{ message: string }> {
+    return this._http.post<{ message: string }>(`${this._baseUrl}/logout`, {}, { withCredentials: true });
+  }
 }

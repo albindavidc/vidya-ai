@@ -5,6 +5,7 @@ import { ArticleModel } from '../../models/article.model';
 import { DatePipe } from '@angular/common';
 import { AuthStore } from '../../../../core/auth/store/auth.store';
 import { ArticleStore } from '../../store/article.store';
+import { Role } from '../../../../core/auth/models/auth.models';
 
 @Component({
   selector: 'app-article-view',
@@ -24,10 +25,11 @@ export class ArticleView implements OnInit {
   isDeleting = signal<boolean>(false);
   showDeleteDialog = signal<boolean>(false);
 
-  isAuthor = computed(() => {
-    const currentUserId = this._authStore.user()?.id;
-    const authorId = this.article()?.authorId;
-    return !!currentUserId && currentUserId === authorId;
+  canEditOrDelete = computed(() => {
+    const currentUser = this._authStore.user();
+    if (!currentUser) return false;
+    // Only ADMIN role can edit or delete articles
+    return currentUser.role === Role.ADMIN;
   });
 
   ngOnInit(): void {
@@ -53,6 +55,10 @@ export class ArticleView implements OnInit {
 
   goBack(): void {
     this._router.navigate(['/articles']);
+  }
+
+  logout(): void {
+    this._authStore.logout();
   }
 
   onDeleteClick(): void {

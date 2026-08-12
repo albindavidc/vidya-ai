@@ -21,6 +21,5 @@ export class Sidebar {
 
   public logout(): void {
     this._authStore.logout();
-    this._router.navigate(['/auth/login']);
   }
 }
