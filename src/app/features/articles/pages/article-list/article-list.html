@@ -11,8 +11,12 @@
     [searchQuery]="articleStore.search() || ''"
     [sortBy]="articleStore.sortBy() || 'createdAt'"
     [sortOrder]="articleStore.sortOrder() || 'desc'"
+    [scope]="articleStore.scope() || 'all'"
+    [status]="articleStore.status()"
     (searchChange)="onSearch($event)"
     (sortChange)="onSort($event)"
+    (scopeChange)="onScopeChange($event)"
+    (statusChange)="onStatusChange($event)"
   ></app-article-filter>
 
   @if (articleStore.isLoading()) {

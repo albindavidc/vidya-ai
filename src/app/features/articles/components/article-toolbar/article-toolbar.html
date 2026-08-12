@@ -30,15 +30,13 @@
       </button>
     </div>
 
-    @if (authStore.user()?.role === Role.ADMIN) {
-      <button
-        (click)="createArticles.emit()"
-        class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-linear-to-r from-indigo-500 to-purple-500 text-sm shadow-lg shadow-purple-900/20 font-medium text-white transition-all hover:from-indigo-400 hover:to-purple-400 cursor-pointer"
-      >
-        <i class="pi pi-plus text-xs"></i>
-        New Article
-      </button>
-    }
+    <button
+      (click)="createArticles.emit()"
+      class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-linear-to-r from-indigo-500 to-purple-500 text-sm shadow-lg shadow-purple-900/20 font-medium text-white transition-all hover:from-indigo-400 hover:to-purple-400 cursor-pointer"
+    >
+      <i class="pi pi-plus text-xs"></i>
+      New Article
+    </button>
 
     <button
       (click)="logout()"

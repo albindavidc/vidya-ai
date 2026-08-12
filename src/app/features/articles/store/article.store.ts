@@ -5,6 +5,7 @@ import { inject } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { ArticleQueryParamsModel } from '../models/article-query-params.model';
+import { ArticleStatus } from '../models/article.enum';
 import { switchMap, pipe, tap } from 'rxjs';
 import { tapResponse } from '@ngrx/operators';
 
@@ -17,11 +18,15 @@ export const ArticleStore = signalStore(
     (store, articleService = inject(ArticleService), messageService = inject(MessageService)) => ({
       setPage: (page: number) => patchState(store, { page }),
       setSearch: (search: string) => patchState(store, { search }),
-      setSort: (sortBy: string, sortOrder: 'asc' | 'desc') => patchState(store, { sortBy, sortOrder }),
-      removeArticle: (id: string) => patchState(store, (state) => ({
-        articles: state.articles.filter((a) => a.id !== id),
-        total: state.total - 1,
-      })),
+      setScope: (scope: 'all' | 'mine') => patchState(store, { scope, page: 1 }),
+      setStatus: (status: ArticleStatus | null) => patchState(store, { status, page: 1 }),
+      setSort: (sortBy: string, sortOrder: 'asc' | 'desc') =>
+        patchState(store, { sortBy, sortOrder }),
+      removeArticle: (id: string) =>
+        patchState(store, (state) => ({
+          articles: state.articles.filter((a) => a.id !== id),
+          total: state.total - 1,
+        })),
       loadArticles: rxMethod<ArticleQueryParamsModel>(
         pipe(
           tap(() => {
@@ -35,15 +40,17 @@ export const ArticleStore = signalStore(
             return articleService.getArticles(payload).pipe(
               tapResponse({
                 next: (res) => {
+                  patchState(store, {
+                    articles: res.data,
+                    total: res.total,
+                    page: res.page,
+                    limit: res.limit,
+                    totalPages: res.totalPages,
+                    isLoading: false,
+                    error: res.data.length === 0 ? 'No articles found' : null,
+                  });
+
                   if (res.data.length > 0) {
-                    patchState(store, {
-                      articles: res.data,
-                      total: res.total,
-                      page: res.page,
-                      limit: res.limit,
-                      totalPages: res.totalPages,
-                      isLoading: false,
-                    });
                     messageService.add({
                       severity: 'success',
                       summary: 'Success',
@@ -51,14 +58,10 @@ export const ArticleStore = signalStore(
                       life: 3000,
                     });
                   } else {
-                    patchState(store, {
-                      isLoading: false,
-                      error: 'No articles found',
-                    });
                     messageService.add({
-                      severity: 'warn',
-                      summary: 'Warning',
-                      detail: 'No articles found!',
+                      severity: 'info',
+                      summary: 'Info',
+                      detail: 'No articles found.',
                       life: 3000,
                     });
                   }

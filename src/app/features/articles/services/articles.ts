@@ -42,6 +42,8 @@ export class ArticleService {
     if (params.sortBy) httpParams = httpParams.set('sortBy', params.sortBy);
     if (params.sortOrder) httpParams = httpParams.set('sortOrder', params.sortOrder);
     if (params.status) httpParams = httpParams.set('status', params.status);
+    if (params.scope) httpParams = httpParams.set('scope', params.scope);
+    if (params.authorId) httpParams = httpParams.set('authorId', params.authorId);
 
     return this._httpClient.get<PaginatedResultModel<ArticleModel>>(`${this._baseUrl}`, {
       params: httpParams,

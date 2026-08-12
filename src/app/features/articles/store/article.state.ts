@@ -9,7 +9,8 @@ export interface ArticleState {
   totalPages: number;
   isLoading: boolean;
   error: string | null;
-  status: ArticleStatus;
+  status: ArticleStatus | null;
+  scope: 'all' | 'mine';
   search: string;
   sortBy: string;
   sortOrder: 'asc' | 'desc';
@@ -24,7 +25,8 @@ export const getInitialArticleState = (): ArticleState => {
     totalPages: 0,
     isLoading: false,
     error: null,
-    status: ArticleStatus.DRAFT,
+    status: null,
+    scope: 'all',
     search: '',
     sortBy: 'createdAt',
     sortOrder: 'desc',

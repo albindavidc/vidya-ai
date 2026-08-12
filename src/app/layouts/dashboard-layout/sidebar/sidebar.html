@@ -13,24 +13,13 @@
 
     <nav class="space-y-2">
       <a
-        routerLink="/dashboard/articles"
+        routerLink="/articles"
         routerLinkActive="bg-[#242424] text-white"
         class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 transition-all hover:bg-[#1a1a1a] hover:text-white"
       >
         <i class="pi pi-file"></i>
-        Published Articles
+        Articles
       </a>
-
-      @if (user()?.role === Role.ADMIN) {
-        <a
-          routerLink="/dashboard/drafts"
-          routerLinkActive="bg-[#242424] text-white"
-          class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 transition-all hover:bg-[#1a1a1a] hover:text-white"
-        >
-          <i class="pi pi-file-edit"></i>
-          Drafts
-        </a>
-      }
     </nav>
   </div>
 

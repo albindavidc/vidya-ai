@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ArticleToolbar } from '../../components/article-toolbar/article-toolbar';
 import { ArticleFilter } from '../../components/article-filter/article-filter';
 import { ArticleGrid } from '../../components/article-grid/article-grid';
+import { ArticleStatus } from '../../models/article.enum';
 
 @Component({
   selector: 'app-article-list',
@@ -15,7 +16,9 @@ export class ArticleList {
   readonly articleStore = inject(ArticleStore);
   private router = inject(Router);
 
-  viewMode = signal<'grid' | 'list'>((localStorage.getItem('articleViewMode') as any) || 'grid');
+  viewMode = signal<'grid' | 'list'>(
+    (localStorage.getItem('articleViewMode') as 'grid' | 'list') || 'grid',
+  );
 
   constructor() {
     effect(() => {
@@ -26,6 +29,7 @@ export class ArticleList {
         sortBy: this.articleStore.sortBy(),
         sortOrder: this.articleStore.sortOrder(),
         status: this.articleStore.status() || undefined,
+        scope: this.articleStore.scope(),
       });
     });
   }
@@ -50,5 +54,13 @@ export class ArticleList {
   onViewModeChange(mode: 'grid' | 'list'): void {
     this.viewMode.set(mode);
     localStorage.setItem('articleViewMode', mode);
+  }
+
+  onScopeChange(scope: 'all' | 'mine'): void {
+    this.articleStore.setScope(scope);
+  }
+
+  onStatusChange(status: ArticleStatus | null): void {
+    this.articleStore.setStatus(status);
   }
 }
